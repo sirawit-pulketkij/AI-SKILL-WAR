@@ -114,7 +114,7 @@ function HouseholdDetail() {
                 <Link href={`/households/${id}/notices/${f.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-paper-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><CategoryBadge category={f.notice.category} /><LevelBadge level={f.impact.level} /></div>
-                    <p className="mt-1 truncate font-semibold">{f.notice.title}</p>
+                    <p className="mt-1 truncate font-semibold">{f.plan?.headline ?? f.notice.title}</p>
                     {f.notice.windows[0] && <p className="text-[0.8rem] text-ink-3">{shortDate(f.notice.windows[0].start)} · {hhmm(f.notice.windows[0].start)}–{hhmm(f.notice.windows[0].end)}</p>}
                   </div>
                   <ChevronRight aria-hidden size={18} className="text-ink-3" />
@@ -141,7 +141,7 @@ function HouseholdDetail() {
                 {h.google_status === "reconnect" ? "เชื่อม Google ใหม่อีกครั้ง" : "เชื่อม Google Calendar"}
               </Button>
             ) : (
-              <p className="text-[0.85rem] text-ink-3">ผู้ดูแลระบบยังไม่ได้ตั้งค่า Google (ดูคู่มือ) ใช้ลิงก์ด้านล่างแทนได้</p>
+              <p className="text-[0.85rem] text-ink-3">ตอนนี้ยังเชื่อม Google โดยตรงไม่ได้ ใช้ลิงก์ปฏิทินด้านล่างแทนได้</p>
             )}
           </div>
         </div>
@@ -156,7 +156,7 @@ function HouseholdDetail() {
         </div>
       </div>
 
-      <SectionTitle aside={<Link href={`/households/${id}/edit`} className="inline-flex min-h-10 items-center gap-1 text-[0.9rem] font-semibold text-ink-2 hover:text-ink"><Pencil aria-hidden size={15} /> แก้ไข</Link>}>
+      <SectionTitle aside={<Link href={`/households/${id}/edit`} className="inline-flex min-h-11 items-center gap-1 text-[0.9rem] font-semibold text-ink-2 hover:text-ink"><Pencil aria-hidden size={15} /> แก้ไข</Link>}>
         ข้อมูลที่ใช้คิดแผน
       </SectionTitle>
       <dl className="grid grid-cols-[7.5rem_1fr] gap-x-4 gap-y-2 rounded-[var(--radius-sheet)] border border-rule bg-sheet p-4 text-[0.92rem]">

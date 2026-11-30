@@ -58,7 +58,7 @@ export default function TodayPage() {
           <div role="tablist" aria-label="เลือกบ้าน" className="flex w-max gap-2">
             {list.map((h) => (
               <button key={h.id} role="tab" aria-selected={h.id === active} onClick={() => setActive(h.id)}
-                className={`min-h-10 whitespace-nowrap rounded-full border px-3.5 text-[0.88rem] font-semibold transition-colors ${h.id === active ? "border-ink bg-ink text-white" : "border-rule-strong bg-sheet text-ink-2 hover:border-ink-3"}`}>
+                className={`min-h-11 whitespace-nowrap rounded-full border px-3.5 text-[0.88rem] font-semibold transition-colors ${h.id === active ? "border-ink bg-ink text-white" : "border-rule-strong bg-sheet text-ink-2 hover:border-ink-3"}`}>
                 {h.name.split(" · ")[0]}
               </button>
             ))}

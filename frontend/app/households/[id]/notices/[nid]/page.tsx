@@ -43,7 +43,7 @@ export default function MyNoticePage() {
 
   return (
     <div>
-      <Link href={`/households/${id}`} className="mb-3 inline-flex min-h-10 items-center gap-1 text-[0.9rem] font-semibold text-ink-2"><ArrowLeft aria-hidden size={16} /> {h.name}</Link>
+      <Link href={`/households/${id}`} className="mb-3 inline-flex min-h-11 items-center gap-1 text-[0.9rem] font-semibold text-ink-2"><ArrowLeft aria-hidden size={16} /> {h.name}</Link>
       <div className="flex flex-wrap items-center gap-2">
         <CategoryBadge category={s.category} />
         {s.agency && <span className="text-[0.85rem] text-ink-3">{s.agency}</span>}

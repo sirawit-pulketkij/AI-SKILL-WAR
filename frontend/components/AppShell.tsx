@@ -9,7 +9,7 @@ import { bkk, TH_DAYS, TH_MONTHS_SHORT } from "@/lib/thai";
 
 const TABS = [
   { href: "/", label: "วันนี้", icon: CalendarDays, match: (p: string) => p === "/" },
-  { href: "/notices", label: "ประกาศ", icon: ScrollText, match: (p: string) => p.startsWith("/notices") || p.includes("/notices/") },
+  { href: "/notices", label: "ประกาศ", icon: ScrollText, match: (p: string) => p.startsWith("/notices") },
   { href: "/households", label: "บ้าน", icon: Home, match: (p: string) => p.startsWith("/households") },
 ];
 
@@ -54,7 +54,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="flex items-center justify-between px-4 py-2.5">
             <Link href="/" className="flex items-baseline gap-2 font-semibold tracking-tight">
               <span className="text-[1.15rem]">ปฏิทินเมือง</span>
-              <span className="text-[0.8rem] font-medium text-white/80">กรุงเทพฯ</span>
+              <span className="text-[0.8rem] font-medium text-white">กรุงเทพฯ</span>
             </Link>
             <span suppressHydrationWarning className="text-[0.85rem] font-medium text-white/90">
               {TH_DAYS[today.weekday]} <span className="num text-[1.05rem] font-bold">{today.day}</span> {TH_MONTHS_SHORT[today.month]} <span className="num">{today.be}</span>

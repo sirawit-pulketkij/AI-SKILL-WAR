@@ -35,9 +35,9 @@ function DayContent({ day, hid }: { day: Day; hid: string }) {
                 <li key={i} className="grid grid-cols-[3.4rem_1fr] items-baseline gap-3">
                   <span className="text-right">
                     <span className="num block text-[1.3rem] font-bold leading-none">{hhmm(a.at)}</span>
-                    {dateKey(a.at) !== day.key && <span className="text-[0.7rem] text-ink-3">{shortDate(a.at)}</span>}
+                    {dateKey(a.at) !== day.key && <span className="text-[0.78rem] text-ink-3">{shortDate(a.at)}</span>}
                   </span>
-                  <span className="leading-snug">{a.title}{a.priority === "critical" && <span className="ml-1.5 rounded bg-red px-1.5 py-0.5 text-[0.68rem] font-bold text-white">สำคัญมาก</span>}</span>
+                  <span className="leading-snug">{a.title}{a.priority === "critical" && <span className="ml-1.5 rounded bg-red px-1.5 py-0.5 text-[0.75rem] font-bold text-white">สำคัญมาก</span>}</span>
                 </li>
               ))}
             </ol>

@@ -44,7 +44,7 @@ function LivePanel({ items }: { items: Live[] }) {
       <ul className="grid gap-2">
         {items.map((x, i) => (
           <li key={i} className="flex animate-drop gap-2 text-[0.88rem] leading-snug">
-            <span className={`mt-px h-fit shrink-0 rounded-full px-2 py-0.5 text-[0.68rem] font-bold ${TONE[x.tone]}`}>{x.tag}</span>
+            <span className={`mt-px h-fit shrink-0 rounded-full px-2 py-0.5 text-[0.75rem] font-bold ${TONE[x.tone]}`}>{x.tag}</span>
             <span>{x.text}</span>
           </li>
         ))}
@@ -65,10 +65,10 @@ function MiniStepper({ value, onChange, min, label }: { value: number; onChange:
   return (
     <div className="flex items-center gap-1.5">
       <button type="button" aria-label={`ลด${label}`} disabled={value <= min} onClick={() => onChange(Math.max(min, value - 1))}
-        className="grid size-10 place-items-center rounded-full border border-rule-strong text-xl text-ink-2 hover:border-ink-3 disabled:opacity-30">−</button>
+        className="grid size-11 place-items-center rounded-full border border-rule-strong text-xl text-ink-2 hover:border-ink-3 disabled:opacity-30">−</button>
       <span className="num w-7 text-center text-[1.35rem] font-bold" aria-live="polite">{value}</span>
       <button type="button" aria-label={`เพิ่ม${label}`} onClick={() => onChange(Math.min(20, value + 1))}
-        className="grid size-10 place-items-center rounded-full border border-red text-xl text-red hover:bg-red-wash">+</button>
+        className="grid size-11 place-items-center rounded-full border border-red text-xl text-red hover:bg-red-wash">+</button>
     </div>
   );
 }
@@ -271,9 +271,9 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
       <ol className="mb-5 grid grid-cols-5 gap-1.5" aria-label="ขั้นตอน">
         {STEPS.map((s, i) => (
           <li key={s}>
-            <button type="button" onClick={() => goTo(i)} className="w-full text-left" aria-current={i === step ? "step" : undefined}>
+            <button type="button" onClick={() => goTo(i)} className="min-h-11 w-full text-left" aria-current={i === step ? "step" : undefined}>
               <span className={`block h-1.5 rounded-full ${i <= step ? "bg-red" : "bg-rule"}`} />
-              <span className={`mt-1.5 block truncate text-[0.72rem] font-semibold ${i === step ? "text-ink" : "text-ink-3"}`}>{s}</span>
+              <span className={`mt-1.5 block text-[0.75rem] font-semibold leading-tight ${i === step ? "text-ink" : "text-ink-3"}`}>{s}</span>
             </button>
           </li>
         ))}
@@ -406,7 +406,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
                   {MEDICAL.map((t) => <Chip key={t} selected={v.needs.includes(t)} onClick={() => set("needs", toggle(v.needs, t))}>{labels[t] ?? t}</Chip>)}
                 </div>
                 <p className="mt-3 flex gap-2 rounded-lg border border-gold/40 bg-gold-wash px-3 py-2 text-[0.8rem] leading-snug text-ink-2">
-                  <ShieldCheck aria-hidden size={16} className="mt-0.5 shrink-0 text-gold" />
+                  <ShieldCheck aria-hidden size={16} className="mt-0.5 shrink-0 text-tool" />
                   ข้อมูลสุขภาพเก็บเฉพาะที่เลือก ไม่เก็บชื่อหรือเบอร์โทร และลบบ้านได้ทุกเมื่อ
                 </p>
               </div>
@@ -456,7 +456,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
                   ...p, work_pattern: k,
                   work_days: k === "hybrid" ? [] : k === "shift_night" || k === "shop_at_home" ? [0, 1, 2, 3, 4, 5, 6] : k === "office" || k === "student" ? [0, 1, 2, 3, 4] : [],
                 }))}
-                  className={`min-h-[52px] rounded-[var(--radius-sheet)] border px-3 text-[0.92rem] transition-colors ${v.work_pattern === k ? "border-red bg-red-wash font-semibold text-red" : "border-rule-strong bg-sheet text-ink hover:border-ink-3"}`}>
+                  className={`min-h-[52px] rounded-[var(--radius-sheet)] border px-3 text-[0.92rem] transition-colors ${v.work_pattern === k ? "border-ink bg-ink font-semibold text-white" : "border-rule-strong bg-sheet text-ink hover:border-ink-3"}`}>
                   {WORK_TH[k]}
                 </button>
               ))}
@@ -497,7 +497,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
             {v.commute_roads.length > 0 && (
               <div className="flex flex-wrap gap-2">
                 {v.commute_roads.map((r) => (
-                  <span key={r} className="inline-flex min-h-10 items-center gap-1 rounded-full bg-ink pl-3.5 pr-1.5 text-[0.92rem] font-medium text-white">
+                  <span key={r} className="inline-flex min-h-11 items-center gap-1 rounded-full bg-ink pl-3.5 pr-1.5 text-[0.92rem] font-medium text-white">
                     {r}
                     <button type="button" aria-label={`ลบ ${r}`} onClick={() => set("commute_roads", v.commute_roads.filter((x) => x !== r))} className="grid size-7 place-items-center rounded-full hover:bg-white/15"><X aria-hidden size={14} /></button>
                   </span>
@@ -506,7 +506,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
             )}
             <div className="flex flex-wrap gap-1.5">
               {COMMON_ROADS.filter((r) => !v.commute_roads.includes(r)).slice(0, 5).map((r) => (
-                <button key={r} type="button" onClick={() => addRoad(r)} className="min-h-9 rounded-full border border-dashed border-rule-strong px-3 text-[0.82rem] text-ink-2 hover:border-ink-3 hover:text-ink">+ {r}</button>
+                <button key={r} type="button" onClick={() => addRoad(r)} className="min-h-11 rounded-full border border-dashed border-rule-strong px-3 text-[0.82rem] text-ink-2 hover:border-ink-3 hover:text-ink">+ {r}</button>
               ))}
             </div>
           </Field>

@@ -11,7 +11,13 @@ import { PipelineTrace } from "@/components/PipelineTrace";
 import { PlanSheet } from "@/components/PlanSheet";
 import { CategoryBadge, LevelBadge, Notice as Callout, SectionTitle } from "@/components/ui";
 
-const LEVEL_COLOR: Record<string, string> = { high: "#d21f26", medium: "#b86e00", low: "#556070", none: "#9b948c" };
+// Map markers are SVG fill attributes, which cannot use var(); read the --lvl-* tokens at runtime instead.
+// Fallbacks mirror globals.css for the server render; "none" has no token.
+const LEVEL_FALLBACK: Record<string, string> = { high: "#d21f26", medium: "#9a5b00", low: "#556070", none: "#9b948c" };
+function levelColor(lvl: string): string {
+  if (lvl === "none" || typeof document === "undefined") return LEVEL_FALLBACK[lvl] ?? LEVEL_FALLBACK.none;
+  return getComputedStyle(document.documentElement).getPropertyValue(`--lvl-${lvl}`).trim() || LEVEL_FALLBACK[lvl];
+}
 const FINAL = new Set(["done", "rejected", "failed"]);
 
 export default function NoticePage() {
@@ -49,7 +55,7 @@ export default function NoticePage() {
     return Object.entries(n.households).map(([hid, h]) => {
       const imp = n.impacts.find((i) => i.household_id === hid);
       const lvl = imp?.level ?? "none";
-      return { id: hid, lat: h.lat, lng: h.lng, label: h.name, color: LEVEL_COLOR[lvl], strong: lvl === "high" };
+      return { id: hid, lat: h.lat, lng: h.lng, label: h.name, color: levelColor(lvl), strong: lvl === "high" };
     });
   }, [n]);
 

@@ -35,17 +35,17 @@ export function PlanSheet({ hid, household, impact, plan, notice, needLabels, de
                 <li key={i} className="grid grid-cols-[3.6rem_1fr] gap-3 border-t border-rule pt-2.5">
                   <div className="text-right">
                     <p className="num text-[1.35rem] font-bold leading-none">{hhmm(a.at)}</p>
-                    <p className="mt-0.5 text-[0.7rem] text-ink-3">{shortDate(a.at)}</p>
+                    <p className="mt-0.5 text-[0.78rem] text-ink-3">{shortDate(a.at)}</p>
                   </div>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
                       <p className="font-semibold leading-snug">{a.title}</p>
-                      <span className={`rounded px-1.5 py-0.5 text-[0.68rem] font-bold ${PRIORITY[a.priority].cls}`}>{PRIORITY[a.priority].label}</span>
+                      <span className={`rounded px-1.5 py-0.5 text-[0.75rem] font-bold ${PRIORITY[a.priority].cls}`}>{PRIORITY[a.priority].label}</span>
                     </div>
                     <p className="text-[0.88rem] text-ink-2">{a.detail}</p>
                     <p className="mt-1 flex flex-wrap gap-1">
                       {a.addresses.map((n) => (
-                        <span key={n} className="rounded-full bg-paper-2 px-2 py-0.5 text-[0.7rem] text-ink-2">
+                        <span key={n} className="rounded-full bg-paper-2 px-2 py-0.5 text-[0.78rem] text-ink-2">
                           {n === "household" ? "ทั้งบ้าน" : needLabels[n] ?? n}
                         </span>
                       ))}
@@ -65,7 +65,7 @@ export function PlanSheet({ hid, household, impact, plan, notice, needLabels, de
           <p className="mt-3 text-[0.92rem] text-ink-2">ระบบเขียนแผนของบ้านนี้ไม่สำเร็จ ดูรายละเอียดประกาศด้านล่าง</p>
         )}
         <details className="mt-3 text-[0.85rem]">
-          <summary className="min-h-9 cursor-pointer font-semibold text-ink-2">ทำไมเป็นบ้านนี้</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-ink-2">ทำไมเป็นบ้านนี้</summary>
           <ul className="mt-1 list-disc space-y-0.5 pl-5 text-ink-2">{impact.reasons.map((r, i) => <li key={i}>{r}</li>)}</ul>
         </details>
         <div className="mt-3 flex flex-wrap gap-2">
