@@ -195,6 +195,23 @@ async def dispatch_due(st: AppState, now: datetime | None = None) -> dict[str, i
     return out
 
 
+async def send_now(st: AppState, now: datetime | None = None) -> dict[str, int]:
+    """Admin demo trigger: send the next alert of every household + notice now instead of at its scheduled time.
+    Uses the same claim and retry key as the scheduled sender, so a row is never sent twice."""
+    now = now or _now()
+    out: dict[str, int] = {}
+    if st.line is None:
+        return out
+    for a in st.db.next_line_alerts():
+        if a["status"] == "no_group":
+            st.db.update_line_alert(a["id"], status="pending")
+        if not st.db.claim_line_alert(a["id"]):
+            continue
+        result = await _send_one(st, a, now)
+        out[result] = out.get(result, 0) + 1
+    return out
+
+
 async def loop(st: AppState) -> None:
     st.db.recover_sending_line_alerts()
     while True:

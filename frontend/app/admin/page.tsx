@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, BellRing, CheckCircle2, ChevronRight, HeartPulse, MapPinOff, RefreshCw, ScrollText, ShieldCheck, type LucideIcon } from "lucide-react";
+import { AlertTriangle, BellRing, CheckCircle2, ChevronRight, HeartPulse, MapPinOff, RefreshCw, ScrollText, Send, ShieldCheck, type LucideIcon } from "lucide-react";
 import { api, type Dashboard, type NoticeSummary, type SyncStatus } from "@/lib/api";
 import { CATEGORY_TH, TH_DAYS, TH_DAYS_SHORT, TH_MONTHS, bkk, dayColor, hhmm, shortDate } from "@/lib/thai";
 import { CategoryBadge, Notice as Callout, SectionTitle } from "@/components/ui";
@@ -209,6 +209,40 @@ function NoticeRows({ items }: { items: NoticeSummary[] }) {
   );
 }
 
+const LINE_RESULT_TH: Record<string, string> = {
+  sent: "ส่งแล้ว", no_group: "ยังไม่เชื่อมกลุ่ม", expired: "หมดเวลาแล้ว", cancelled: "ยกเลิก", retry: "ส่งไม่ผ่าน จะลองใหม่", failed: "ส่งไม่สำเร็จ",
+};
+
+function LineSendNow() {
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(null);
+  async function send() {
+    setBusy(true);
+    setMsg(null);
+    try {
+      const { results } = await api.lineSendNow();
+      const parts = Object.entries(results).map(([k, n]) => `${LINE_RESULT_TH[k] ?? k} ${n}`);
+      setMsg(parts.length
+        ? { tone: results.sent ? "ok" : "info", text: parts.join(" · ") }
+        : { tone: "info", text: "ไม่มีข้อความ LINE ที่รอส่ง" });
+    } catch (e) {
+      setMsg({ tone: "error", text: e instanceof Error ? e.message : "ส่งไม่สำเร็จ" });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="mt-2">
+      <button type="button" onClick={send} disabled={busy}
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-[var(--radius-control)] border border-rule-strong bg-sheet px-4 font-semibold hover:border-ink-3 disabled:opacity-60">
+        <Send aria-hidden size={18} /> {busy ? "กำลังส่ง…" : "ส่งแจ้งเตือน LINE ตอนนี้ (สำหรับเดโม)"}
+      </button>
+      <p className="mt-1 text-[0.78rem] text-ink-3">ส่งข้อความถัดไปของทุกบ้านทันที ไม่ต้องรอเวลาที่ตั้งไว้</p>
+      {msg && <div className="mt-2"><Callout tone={msg.tone}>{msg.text}</Callout></div>}
+    </div>
+  );
+}
+
 export default function AdminHome() {
   const [notices, setNotices] = useState<NoticeSummary[] | null>(null);
   const [dash, setDash] = useState<Dashboard | null>(null);
@@ -260,6 +294,7 @@ export default function AdminHome() {
           {sync && <span className="num text-[0.85rem] text-ink-3">{fresh}/{sync.sources.length}</span>}
         </Link>
       </div>
+      <LineSendNow />
       {error && <div className="mt-3"><Callout tone="error">{error}</Callout></div>}
 
       {dash && (

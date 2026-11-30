@@ -537,6 +537,14 @@ def line_status(hid: str, request: Request):
     return line_alerts.status(state, owned_household(hid, request))
 
 
+@app.post("/api/admin/line/send-now", dependencies=ADMIN)
+async def line_send_now():
+    """Demo trigger: push the next waiting LINE alert of every household now, without waiting for its time."""
+    if state.line is None:
+        raise HTTPException(409, "ยังไม่ได้ตั้งค่า LINE บนเซิร์ฟเวอร์")
+    return {"results": await line_alerts.send_now(state)}
+
+
 @app.post("/api/line/webhook")
 @app.post("/line/webhook")
 async def line_webhook(request: Request):

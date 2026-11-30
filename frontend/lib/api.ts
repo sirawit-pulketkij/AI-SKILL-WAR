@@ -152,6 +152,7 @@ export const api = {
   deleteNotice: (id: string) => request<void>(`/notices/${id}`, { method: "DELETE" }, ADMIN),
   createNotice: (text: string, source_url?: string) => request<{ id: string; duplicate?: boolean }>("/notices", { method: "POST", body: JSON.stringify({ text, source_url }) }, ADMIN),
   fetchNotice: (url: string) => request<{ id: string }>("/notices/fetch", { method: "POST", body: JSON.stringify({ url }) }, ADMIN),
+  lineSendNow: () => request<{ results: Record<string, number> }>("/admin/line/send-now", { method: "POST" }, ADMIN),
   syncStatus: () => request<SyncStatus>("/sync", undefined, ADMIN),
   syncAll: () => request<{ started: string[] }>("/sync", { method: "POST" }, ADMIN),
   syncOne: (id: string) => request<{ started: string[] }>(`/sync/${id}`, { method: "POST" }, ADMIN),

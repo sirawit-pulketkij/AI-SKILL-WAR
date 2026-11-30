@@ -63,3 +63,5 @@ db.py, state.py, main.py, orchestrator.py, HouseholdForm.tsx, the household page
 - [x] L4. Household page box "แจ้งเตือนในกลุ่ม LINE ครอบครัว" (`components/LineGroupBox.tsx`) and the new fields in the form
   - Tests: `tests/test_line.py` and the whole suite; `cd frontend && npx tsc --noEmit && npx eslint .`
   - Live: set `LINE_*` in `.env`, point the webhook at the public URL, invite the bot to a group, type the code
+- [x] L5. Admin demo trigger "ส่งแจ้งเตือน LINE ตอนนี้" on `/admin`: `POST /api/admin/line/send-now` (admin token) sends the
+  next waiting alert of every household + notice at once (same claim + retry key as the scheduled sender, so no double send)

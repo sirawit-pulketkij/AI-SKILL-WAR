@@ -260,6 +260,14 @@ class Database:
         """After a restart, alerts caught mid-send go back to pending; the LINE retry key stops a double send."""
         return self._changed("update line_alerts set status = 'pending' where status = 'sending'")
 
+    def next_line_alerts(self) -> list[dict]:
+        """Demo trigger: the earliest unsent alert of every (household, notice); 'no_group' ones get another try."""
+        rows = self._exec("select * from line_alerts where status in ('pending', 'no_group') order by send_at")
+        out: dict[tuple[str, str], dict] = {}
+        for r in rows:
+            out.setdefault((r["household_id"], r["notice_id"]), _alert(r))
+        return list(out.values())
+
     def reschedule_line_alert(self, alert_id: str, send_at: datetime) -> None:
         self._exec("update line_alerts set send_at = ? where id = ? and status = 'pending'", (utc_iso(send_at), alert_id))
 
