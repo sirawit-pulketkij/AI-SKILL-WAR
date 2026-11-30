@@ -34,7 +34,7 @@ Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if 
   - (`-k 'not duplicate'` skips the duplicate-intake API test, which needs `app.main` and runs in K6)
   - _Requirements: 6.1–6.5_
 
-- [ ] K6. Live feed parsers and sync
+- [x] K6. Live feed parsers and sync
   - Create `backend/app/pipeline/sources.py` and `backend/app/sync.py` (design § K6)
   - Tests: the whole suite `tests/` (API, dashboard and schedule tests import `app.main`, which needs every module)
   - _Requirements: 7.1–7.4_
