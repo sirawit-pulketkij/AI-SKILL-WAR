@@ -8,9 +8,9 @@ import { bkk, dateKey, hhmm, shortDate } from "@/lib/thai";
 import { DaySheet } from "./DaySheet";
 import { CategoryBadge } from "./ui";
 
-interface Day { key: string; banners: CalEvent[]; actions: CalEvent[] }
+export interface Day { key: string; banners: CalEvent[]; actions: CalEvent[] }
 
-function groupByDay(events: CalEvent[], todayKey: string): Day[] {
+export function groupByDay(events: CalEvent[], todayKey: string): Day[] {
   const days = new Map<string, Day>();
   for (const e of events) {
     const k = e.all_day ? e.start.slice(0, 10) : dateKey(e.start);
@@ -22,11 +22,19 @@ function groupByDay(events: CalEvent[], todayKey: string): Day[] {
   return [...days.values()].sort((a, b) => a.key.localeCompare(b.key)).map((d) => ({ ...d, actions: d.actions.sort((a, b) => a.start.localeCompare(b.start)) }));
 }
 
-function DayContent({ day, hid }: { day: Day; hid: string }) {
+/** A banner opens its notice page, or, when the parent passes onSelect, hands the notice id back (the today sheet). */
+function BannerLink({ b, hid, onSelect, children }: { b: CalEvent; hid: string; onSelect?: (noticeId: string) => void; children: React.ReactNode }) {
+  if (onSelect) {
+    return <button type="button" onClick={() => onSelect(b.notice_id)} className="group block w-full text-left">{children}</button>;
+  }
+  return <Link href={`/households/${hid}/notices/${b.notice_id}`} className="group block">{children}</Link>;
+}
+
+function DayContent({ day, hid, onSelect }: { day: Day; hid: string; onSelect?: (noticeId: string) => void }) {
   return (
     <div className="grid gap-3">
       {day.banners.map((b) => (
-        <Link key={b.key} href={`/households/${hid}/notices/${b.notice_id}`} className="group block">
+        <BannerLink key={b.key} b={b} hid={hid} onSelect={onSelect}>
           <div className="flex flex-wrap items-center gap-2"><CategoryBadge category={b.category} />{b.reminder_minutes != null && <Bell aria-label="มีเตือน" size={15} className="text-red" />}</div>
           <p className="mt-1 font-semibold leading-snug group-hover:underline">{b.title.replace(/^เมือง · /, "")}</p>
           {b.actions && b.actions.length > 0 && (
@@ -42,7 +50,7 @@ function DayContent({ day, hid }: { day: Day; hid: string }) {
               ))}
             </ol>
           )}
-        </Link>
+        </BannerLink>
       ))}
       {day.actions.length > 0 && (
         <ol className="grid gap-2 border-t border-rule pt-3">
@@ -88,7 +96,7 @@ function EmptyDay({ status }: { status: CalendarStatus }) {
 }
 
 /** Today's sheet on top; tear it off to reveal the next day that asks something of this household. */
-export function TearCalendar({ events, hid, status }: { events: CalEvent[]; hid: string; status: CalendarStatus }) {
+export function TearCalendar({ events, hid, status, onSelect }: { events: CalEvent[]; hid: string; status: CalendarStatus; onSelect?: (noticeId: string) => void }) {
   const now = new Date();
   const t = bkk(now);
   const todayKey = `${t.year}-${String(t.month + 1).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`;
@@ -116,7 +124,7 @@ export function TearCalendar({ events, hid, status }: { events: CalEvent[]; hid:
         )}
         <div key={current?.key ?? "today"} className={`relative ${tearing ? "animate-tear" : index > 0 ? "animate-drop" : ""}`}>
           <DaySheet date={current?.key ?? now} stacked={!nextDay}>
-            {current ? <DayContent day={current} hid={hid} /> : <EmptyDay status={status} />}
+            {current ? <DayContent day={current} hid={hid} onSelect={onSelect} /> : <EmptyDay status={status} />}
           </DaySheet>
         </div>
       </div>

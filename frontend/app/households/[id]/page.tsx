@@ -115,7 +115,7 @@ function HouseholdDetail() {
                 <Link href={`/households/${id}/notices/${f.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-paper-2">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2"><CategoryBadge category={f.notice.category} /><LevelBadge level={f.impact.level} /></div>
-                    <p className="mt-1 truncate font-semibold">{f.plan?.headline ?? f.notice.title}</p>
+                    <p className="mt-1 font-semibold leading-snug text-pretty">{f.plan?.headline ?? f.notice.title}</p>
                     {f.notice.windows[0] && <p className="text-[0.8rem] text-ink-3">{shortDate(f.notice.windows[0].start)} · {hhmm(f.notice.windows[0].start)}–{hhmm(f.notice.windows[0].end)}</p>}
                   </div>
                   <ChevronRight aria-hidden size={18} className="text-ink-3" />

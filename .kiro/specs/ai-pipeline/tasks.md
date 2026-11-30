@@ -65,3 +65,7 @@ db.py, state.py, main.py, orchestrator.py, HouseholdForm.tsx, the household page
   - Live: set `LINE_*` in `.env`, point the webhook at the public URL, invite the bot to a group, type the code
 - [x] L5. Admin demo trigger "ส่งแจ้งเตือน LINE ตอนนี้" on `/admin`: `POST /api/admin/line/send-now` (admin token) sends the
   next waiting alert of every household + notice at once (same claim + retry key as the scheduled sender, so no double send)
+
+## Extended requirement: accounts, guest mode and responsive UI
+
+Tracked in its own spec: `.kiro/specs/accounts-responsive/` (requirements, design, tasks R1–R5 then A1–A6).

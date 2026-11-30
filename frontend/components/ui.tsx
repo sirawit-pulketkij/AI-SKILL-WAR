@@ -33,7 +33,7 @@ export function Chip({ selected, onClick, children, tone = "red" }: { selected: 
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`min-h-11 rounded-full border px-4 text-[0.95rem] font-medium transition-colors duration-150 ${selected ? on : "border-rule-strong bg-sheet text-ink-2 hover:border-ink-3 hover:text-ink"}`}
+      className={`min-h-11 rounded-full border px-4 py-2 text-[0.95rem] font-medium leading-snug transition-colors duration-150 ${selected ? on : "border-rule-strong bg-sheet text-ink-2 hover:border-ink-3 hover:text-ink"}`}
     >
       {children}
     </button>
