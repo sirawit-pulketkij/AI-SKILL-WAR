@@ -3,7 +3,7 @@
 Run tests from `backend/` with `.venv/bin/python -m pytest -q <files>`. Tests use the fake LLM and a stub OSM, no network.
 Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if a test looks wrong, say so instead.
 
-- [ ] K1. Text cleaning, classify, extract and evidence guard
+- [x] K1. Text cleaning, classify, extract and evidence guard
   - Create `backend/app/pipeline/preprocess.py` and `backend/app/pipeline/understand.py` (design § K1)
   - Write the classify and extract system prompts in Thai from Requirement 2
   - Tests: `tests/test_preprocess.py tests/test_guard.py tests/test_llm.py`
