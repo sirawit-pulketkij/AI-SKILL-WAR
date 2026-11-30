@@ -1,0 +1,1 @@
+{"query": "nominatim:{\"bounded\": 1, \"countrycodes\": \"th\", \"limit\": 5, \"q\": \"CJ ซูเปอร์มาร์เก็ต พหลโยธิน 52\", \"viewbox\": \"100.32,13.96,100.95,13.49\"}", "fetched_at": "2026-11-30", "data": []}

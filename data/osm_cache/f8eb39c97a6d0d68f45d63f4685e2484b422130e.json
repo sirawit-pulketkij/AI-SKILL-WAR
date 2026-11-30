@@ -1,0 +1,1 @@
+{"query": "nominatim:{\"bounded\": 1, \"countrycodes\": \"th\", \"limit\": 5, \"q\": \"มีนบุรี การ์เด้นท์\", \"viewbox\": \"100.32,13.96,100.95,13.49\"}", "fetched_at": "2026-11-30", "data": []}

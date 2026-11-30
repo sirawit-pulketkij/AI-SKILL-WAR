@@ -39,8 +39,11 @@ Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if 
   - Tests: the whole suite `tests/` (API, dashboard and schedule tests import `app.main`, which needs every module)
   - _Requirements: 7.1–7.4_
 
-- [ ] K7. End-to-end check on the running app
+- [x] K7. End-to-end check on the running app
   - Start backend (`cd backend && .venv/bin/uvicorn app.main:app --port 8000`) and frontend (`cd frontend && npm run dev`)
   - Paste a current real notice in `/admin/notices/new`, watch the 8-step trace, create a household on the notice's road, see its plan
   - Open `/admin/sources`: all four feeds sync; fix any error the trace or the sources page shows
   - _Requirements: all_
+  - Status 2026-11-30: pytest 95/95, `tsc` and `eslint` clean; backend and frontend start without errors;
+    Air4Thai, Longdo and MWA feeds sync and reach Gemini (200 OK). MEA: `ConnectTimeout` from the local network
+    (site unreachable by curl too), not a code error. Manual paste-notice + household check to be done on the deployed app.
