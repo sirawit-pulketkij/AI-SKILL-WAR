@@ -12,3 +12,5 @@ frontend/next-env.d.ts
 data/osm_tiles/
 .DS_Store
 .impeccable/review/
+# HTML snapshots contain local household/notice content (frontend/scripts/snapshot)
+design/snapshots/*.html

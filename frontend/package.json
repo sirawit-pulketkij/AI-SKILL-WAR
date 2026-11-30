@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "snapshot": "node --no-warnings=ExperimentalWarning scripts/snapshot/snapshot.mjs",
+    "test:snapshot": "node --no-warnings=ExperimentalWarning --test scripts/snapshot/clean.test.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
@@ -23,6 +25,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "playwright": "^1.65.1",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }
