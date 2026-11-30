@@ -6,19 +6,35 @@ import { ChevronRight } from "lucide-react";
 import { api, type CalEvent, type FeedItem } from "@/lib/api";
 import { hhmm, shortDate } from "@/lib/thai";
 import { useMyHouseholds } from "@/lib/useMyHouseholds";
-import { TearCalendar } from "@/components/TearCalendar";
+import { TearCalendar, type CalendarStatus } from "@/components/TearCalendar";
 import { CategoryBadge, LevelBadge, SectionTitle } from "@/components/ui";
 
 export default function TodayPage() {
   const { list, active, setActive } = useMyHouseholds();
-  const [events, setEvents] = useState<CalEvent[]>([]);
-  const [feed, setFeed] = useState<FeedItem[]>([]);
+  // One result per household; a result for another household (or none yet) means "still loading".
+  // A failed load is kept as an error so the calendar never shows silence it did not verify.
+  const [result, setResult] = useState<
+    { hid: string; ok: true; events: CalEvent[]; feed: FeedItem[]; checkedAt: string } | { hid: string; ok: false } | null
+  >(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     if (!active) return;
-    api.events(active).then(setEvents).catch(() => setEvents([]));
-    api.feed(active).then((f) => setFeed(f.items)).catch(() => setFeed([]));
-  }, [active]);
+    let live = true;
+    Promise.all([api.events(active), api.feed(active)])
+      .then(([events, f]) => { if (live) setResult({ hid: active, ok: true, events, feed: f.items, checkedAt: new Date().toISOString() }); })
+      .catch(() => { if (live) setResult({ hid: active, ok: false }); });
+    return () => { live = false; };
+  }, [active, attempt]);
+
+  const mine = result && result.hid === active ? result : null;
+  const events = mine?.ok ? mine.events : [];
+  const feed = mine?.ok ? mine.feed : [];
+  const status: CalendarStatus = !mine
+    ? { state: "loading" }
+    : mine.ok
+      ? { state: "ok", checkedAt: mine.checkedAt }
+      : { state: "error", retry: () => { setResult(null); setAttempt((n) => n + 1); } };
 
   if (!list) return <p className="text-ink-3">กำลังโหลด…</p>;
 
@@ -56,7 +72,7 @@ export default function TodayPage() {
         </p>
       )}
 
-      <TearCalendar events={events} />
+      {active && <TearCalendar events={events} hid={active} status={status} />}
 
       {feed.some((f) => !f.expired) && active && (
         <>

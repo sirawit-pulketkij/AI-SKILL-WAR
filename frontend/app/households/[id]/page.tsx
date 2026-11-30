@@ -16,6 +16,7 @@ function HouseholdDetail() {
   const router = useRouter();
   const [h, setH] = useState<Household | null>(null);
   const [events, setEvents] = useState<CalEvent[]>([]);
+  const [checkedAt, setCheckedAt] = useState<string | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(() => {
@@ -34,7 +35,7 @@ function HouseholdDetail() {
   useEffect(() => {
     Promise.all([api.household(id), api.events(id), api.feed(id)])
       .then(([hh, ev, fd]) => {
-        setH(hh); setEvents(ev); setFeed(fd.items);
+        setH(hh); setEvents(ev); setFeed(fd.items); setCheckedAt(new Date().toISOString());
         setWebcal(`webcal://${window.location.host}${icsUrl(hh, id)}`);
       })
       .catch((e) => setMsg({ tone: "error", text: e instanceof Error ? e.message : "โหลดไม่สำเร็จ" }));
@@ -81,7 +82,9 @@ function HouseholdDetail() {
       </p>
       {msg && <div className="mt-4"><Callout tone={msg.tone}>{msg.text}</Callout></div>}
 
-      <div className="mt-6"><TearCalendar events={events} /></div>
+      <div className="mt-6">
+        <TearCalendar events={events} hid={id} status={checkedAt ? { state: "ok", checkedAt } : { state: "loading" }} />
+      </div>
 
       {feed.some((f) => !f.expired) && (
         <>

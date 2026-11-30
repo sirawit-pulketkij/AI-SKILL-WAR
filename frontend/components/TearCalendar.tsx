@@ -22,11 +22,11 @@ function groupByDay(events: CalEvent[], todayKey: string): Day[] {
   return [...days.values()].sort((a, b) => a.key.localeCompare(b.key)).map((d) => ({ ...d, actions: d.actions.sort((a, b) => a.start.localeCompare(b.start)) }));
 }
 
-function DayContent({ day }: { day: Day }) {
+function DayContent({ day, hid }: { day: Day; hid: string }) {
   return (
     <div className="grid gap-3">
       {day.banners.map((b) => (
-        <Link key={b.key} href={`/notices/${b.notice_id}`} className="group block">
+        <Link key={b.key} href={`/households/${hid}/notices/${b.notice_id}`} className="group block">
           <div className="flex flex-wrap items-center gap-2"><CategoryBadge category={b.category} />{b.reminder_minutes != null && <Bell aria-label="มีเตือน" size={15} className="text-red" />}</div>
           <p className="mt-1 font-semibold leading-snug group-hover:underline">{b.title.replace(/^เมือง · /, "")}</p>
           {b.actions && b.actions.length > 0 && (
@@ -58,8 +58,37 @@ function DayContent({ day }: { day: Day }) {
   );
 }
 
+/** What the empty sheet may claim. Silence is only shown once this household's events actually loaded. */
+export type CalendarStatus =
+  | { state: "loading" }
+  | { state: "error"; retry: () => void }
+  | { state: "ok"; checkedAt: string };
+
+function EmptyDay({ status }: { status: CalendarStatus }) {
+  if (status.state === "loading") {
+    return <p className="text-center text-[0.95rem] text-ink-3" role="status">กำลังตรวจประกาศของบ้านนี้…</p>;
+  }
+  if (status.state === "error") {
+    return (
+      <div className="text-center" role="alert">
+        <p className="text-[1.05rem] font-semibold text-red-deep">ตรวจประกาศไม่ได้ตอนนี้</p>
+        <p className="mt-0.5 text-[0.92rem] text-ink-2">ยังบอกไม่ได้ว่าวันนี้มีเรื่องกระทบบ้านคุณไหม</p>
+        <button onClick={status.retry} className="mt-3 inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-rule-strong bg-sheet px-4 text-[0.95rem] font-semibold hover:border-ink-3">
+          ลองอีกครั้ง
+        </button>
+      </div>
+    );
+  }
+  return (
+    <div className="text-center">
+      <p className="text-[1.05rem] font-semibold">วันนี้ไม่มีเรื่องกระทบบ้านคุณ</p>
+      <p className="text-[0.88rem] text-ink-3">ความเงียบคือคำตอบว่าปกติ · ตรวจล่าสุด <span className="num font-semibold text-ink-2">{hhmm(status.checkedAt)}</span> น.</p>
+    </div>
+  );
+}
+
 /** Today's sheet on top; tear it off to reveal the next day that asks something of this household. */
-export function TearCalendar({ events }: { events: CalEvent[] }) {
+export function TearCalendar({ events, hid, status }: { events: CalEvent[]; hid: string; status: CalendarStatus }) {
   const now = new Date();
   const t = bkk(now);
   const todayKey = `${t.year}-${String(t.month + 1).padStart(2, "0")}-${String(t.day).padStart(2, "0")}`;
@@ -87,12 +116,7 @@ export function TearCalendar({ events }: { events: CalEvent[] }) {
         )}
         <div key={current?.key ?? "today"} className={`relative ${tearing ? "animate-tear" : index > 0 ? "animate-drop" : ""}`}>
           <DaySheet date={current?.key ?? now} stacked={!nextDay}>
-            {current ? <DayContent day={current} /> : (
-              <div className="text-center">
-                <p className="text-[1.05rem] font-semibold">วันนี้ไม่มีเรื่องกระทบบ้านคุณ</p>
-                <p className="text-[0.88rem] text-ink-3">ความเงียบคือคำตอบว่าปกติ</p>
-              </div>
-            )}
+            {current ? <DayContent day={current} hid={hid} /> : <EmptyDay status={status} />}
           </DaySheet>
         </div>
       </div>
