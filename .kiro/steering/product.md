@@ -1,7 +1,7 @@
 ---
 inclusion: always
 ---
-# Product: ปฏิทินเมือง กรุงเทพ (Bangkok City Calendar)
+# Product: ชัชแจ้ง กรุงเทพ (Bangkok City Calendar)
 
 AI reads raw Thai agency notices (MWA water outage, MEA power cut, road closures, AirBKK/Air4Thai PM2.5),
 works out which households are actually affected, and writes a personal action plan into that household's

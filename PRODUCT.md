@@ -22,7 +22,7 @@ Judges (AWS, COM7, BMA Digital Office, Thai Programmers Association) are a secon
 
 ## Product Purpose
 
-ปฏิทินเมือง (Bangkok City Calendar) reads raw Thai agency notices (MWA water, MEA power, road closures, AirBKK PM2.5), works out which households they actually affect, and writes a personal action plan into that person's calendar. Success means a household learns about an outage the evening before, with the one or two things it specifically has to do, and hears nothing on days that do not concern it.
+ชัชแจ้ง (Bangkok City Calendar) reads raw Thai agency notices (MWA water, MEA power, road closures, AirBKK PM2.5), works out which households they actually affect, and writes a personal action plan into that person's calendar. Success means a household learns about an outage the evening before, with the one or two things it specifically has to do, and hears nothing on days that do not concern it.
 
 ## Positioning
 
@@ -32,7 +32,7 @@ Per-household, not per-district: the same notice produces a different plan (or s
 
 - Setup once on a phone: pin home, road and soi, who lives there (many structured options plus free text), commute.
 - Notices arrive by paste (demo) or scheduled fetch; every AI step runs live and leaves a trace.
-- Output lands in a separate "ปฏิทินเมือง" Google calendar: events are free/transparent, reminders at 20:00 the night before, urgent items get a short popup.
+- Output lands in a separate "ชัชแจ้ง" Google calendar: events are free/transparent, reminders at 20:00 the night before, urgent items get a short popup.
 - Competition rules: no hardcoded or pre-generated AI output, honest Thai failure message ("ระบบอ่านประกาศนี้ไม่สำเร็จ") plus original text when the AI fails, no demo or sample data in the product.
 
 ## Capabilities and Constraints

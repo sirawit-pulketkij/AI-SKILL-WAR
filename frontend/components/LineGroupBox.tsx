@@ -87,7 +87,7 @@ export function LineGroupBox({ hid }: { hid: string }) {
 
       {showSteps && (
         <ol className="mt-4 grid gap-4">
-          <Step n={1} icon={<UserPlus aria-hidden size={17} />} title="เพิ่มเพื่อนบัญชีปฏิทินเมือง">
+          <Step n={1} icon={<UserPlus aria-hidden size={17} />} title="เพิ่มเพื่อนบัญชีชัชแจ้ง">
             {st.add_friend_url ? (
               <div className="mt-2 flex flex-wrap items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -100,7 +100,7 @@ export function LineGroupBox({ hid }: { hid: string }) {
             ) : <p className="mt-1 text-[0.85rem] text-ink-3">ยังไม่ได้ตั้งค่าบัญชี LINE</p>}
           </Step>
           <Step n={2} icon={<Users aria-hidden size={17} />} title="เชิญบัญชีนี้เข้ากลุ่ม LINE ครอบครัว">
-            <p className="mt-0.5 text-[0.88rem] text-ink-2">ในกลุ่ม กดเมนู แล้วเลือก “เชิญ” ค้นหาบัญชีปฏิทินเมือง</p>
+            <p className="mt-0.5 text-[0.88rem] text-ink-2">ในกลุ่ม กดเมนู แล้วเลือก “เชิญ” ค้นหาบัญชีชัชแจ้ง</p>
           </Step>
           <Step n={3} icon={<MessageCircle aria-hidden size={17} />} title="พิมพ์ข้อความนี้ในกลุ่ม">
             {pair ? (

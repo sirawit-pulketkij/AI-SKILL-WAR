@@ -81,12 +81,12 @@ function indexHtml(results, theme) {
   return clean({
     html: `<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>snapshots</title></head>
 <body class="bg-paper text-ink font-sans"><main class="mx-auto max-w-[640px] px-4 py-6">
-<h1 class="text-[1.6rem] font-bold">ภาพหน้าจอ HTML ของปฏิทินเมือง</h1>
+<h1 class="text-[1.6rem] font-bold">ภาพหน้าจอ HTML ของชัชแจ้ง</h1>
 <p class="mt-1 text-ink-2">สร้างเมื่อ ${new Date().toLocaleString("th-TH", { timeZone: "Asia/Bangkok" })} จากแอปที่รันอยู่ แก้ไฟล์ได้เลย</p>
 <ul class="mt-4">${rows}</ul></main></body></html>`,
     css: "",
     theme,
-    title: "ภาพหน้าจอ HTML · ปฏิทินเมือง",
+    title: "ภาพหน้าจอ HTML · ชัชแจ้ง",
   });
 }
 

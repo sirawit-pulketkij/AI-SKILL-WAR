@@ -76,7 +76,7 @@ class GoogleCalendar:
             calendar_id = existing["calendar_id"] if existing else None
             if not calendar_id:
                 cr = await c.post(f"{API}/calendars", headers={"authorization": f"Bearer {tok['access_token']}"},
-                                  json={"summary": "ปฏิทินเมือง", "description": "ประกาศที่กระทบบ้านคุณ โดยปฏิทินเมือง กรุงเทพ",
+                                  json={"summary": "ชัชแจ้ง", "description": "ประกาศที่กระทบบ้านคุณ โดยชัชแจ้ง กรุงเทพ",
                                         "timeZone": "Asia/Bangkok"})
                 if cr.status_code not in (200, 201):
                     raise GoogleAuthError(f"create calendar failed: {cr.text[:200]}")

@@ -42,7 +42,7 @@ logredact.install()
 
 settings = get_settings()
 state = build_state(settings)
-app = FastAPI(title="ปฏิทินเมือง API", version="0.1.0")
+app = FastAPI(title="ชัชแจ้ง API", version="0.1.0")
 _tasks: set[asyncio.Task] = set()
 
 

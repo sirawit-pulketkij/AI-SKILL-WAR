@@ -9,7 +9,7 @@ const sarabun = Sarabun({ variable: "--font-sarabun", subsets: ["thai", "latin"]
 const barlow = Barlow_Condensed({ variable: "--font-barlow", subsets: ["latin"], weight: ["500", "700", "800"] });
 
 export const metadata: Metadata = {
-  title: "ปฏิทินเมือง",
+  title: "ชัชแจ้ง",
   description: "AI อ่านประกาศหน่วยงานกรุงเทพฯ แล้ววางสิ่งที่บ้านคุณต้องทำลงปฏิทิน",
 };
 

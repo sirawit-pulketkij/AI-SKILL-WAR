@@ -59,7 +59,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             ) : (
               <Link href="/admin" className="flex items-baseline gap-2 px-2 font-semibold tracking-tight">
-                <span className="text-[1.15rem]">ปฏิทินเมือง</span>
+                <span className="text-[1.15rem]">ชัชแจ้ง</span>
                 <span className="rounded bg-white/15 px-1.5 py-0.5 text-[0.75rem] font-semibold">ผู้ดูแล</span>
               </Link>
             )}
@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-4 py-1 md:min-h-16 md:py-0">
             <Link href="/" className="flex min-h-11 shrink-0 items-center font-semibold tracking-tight">
               <span className="flex items-baseline gap-2">
-                <span className="text-[1.15rem] md:text-[1.3rem]">ปฏิทินเมือง</span>
+                <span className="text-[1.15rem] md:text-[1.3rem]">ชัชแจ้ง</span>
                 <span className="text-[0.8rem] font-medium text-white">กรุงเทพฯ</span>
               </span>
             </Link>

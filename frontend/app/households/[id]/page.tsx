@@ -22,7 +22,7 @@ function HouseholdDetail() {
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<{ tone: "ok" | "error" | "info"; text: string } | null>(() => {
     const g = search.get("google");
-    if (g === "connected") return { tone: "ok", text: "เชื่อม Google Calendar แล้ว เพิ่มปฏิทิน “ปฏิทินเมือง” ในบัญชีของคุณ" };
+    if (g === "connected") return { tone: "ok", text: "เชื่อม Google Calendar แล้ว เพิ่มปฏิทิน “ชัชแจ้ง” ในบัญชีของคุณ" };
     if (g === "denied") return { tone: "info", text: "ยกเลิกการเชื่อม Google ใช้ลิงก์ปฏิทินด้านล่างแทนได้" };
     if (g === "error") return { tone: "error", text: "เชื่อม Google ไม่สำเร็จ ลองใหม่ หรือใช้ลิงก์ปฏิทินแทน" };
     if (search.get("created")) return { tone: "ok", text: "บันทึกบ้านแล้ว คัดลอก “ลิงก์บ้าน” ด้านล่างเก็บไว้ ใช้เปิดบ้านนี้บนเครื่องอื่น แล้วเลือกว่าจะรับนัดทางไหน" };
@@ -130,7 +130,7 @@ function HouseholdDetail() {
       <div className="grid gap-3">
         <div className="rounded-[var(--radius-sheet)] border border-rule bg-sheet p-4">
           <p className="font-semibold">Google Calendar</p>
-          <p className="mt-0.5 text-[0.88rem] text-ink-2">นัดเข้าเครื่องภายในไม่กี่วินาที พร้อมเสียงเตือน แอปสร้างปฏิทินแยกชื่อ “ปฏิทินเมือง” และมองไม่เห็นนัดอื่นของคุณ</p>
+          <p className="mt-0.5 text-[0.88rem] text-ink-2">นัดเข้าเครื่องภายในไม่กี่วินาที พร้อมเสียงเตือน แอปสร้างปฏิทินแยกชื่อ “ชัชแจ้ง” และมองไม่เห็นนัดอื่นของคุณ</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {h.google_connected && h.google_status === "ok" ? (
               <>

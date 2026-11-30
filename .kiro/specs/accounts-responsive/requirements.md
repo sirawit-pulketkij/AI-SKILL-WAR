@@ -1,7 +1,7 @@
 # Requirements: Landing, Google sign-in / Guest, Account-owned households, Responsive UI
 
 > Spec for Kiro. Place at `.kiro/specs/accounts-responsive/requirements.md`.
-> Product: ปฏิทินเมือง (City Calendar Bangkok), live at bkk.jeammm.com.
+> Product: ชัชแจ้ง (City Calendar Bangkok), live at bkk.jeammm.com.
 > Stack: Next.js (App Router, Tailwind) frontend + FastAPI backend + Postgres.
 > UI text is Thai. Code, comments and identifiers are English.
 
@@ -36,7 +36,7 @@ Guest mode must stay first-class. It keeps the demo fast and lets people try the
 
 1. WHEN a visitor opens `/` without a session and without a guest cookie that owns households, THE SYSTEM SHALL show the landing page instead of the setup form.
 2. THE landing page SHALL contain:
-   - a headline: "ปฏิทินเมือง — รู้ก่อนว่าพรุ่งนี้บ้านคุณจะเจออะไร"
+   - a headline: "ชัชแจ้ง — รู้ก่อนว่าพรุ่งนี้บ้านคุณจะเจออะไร"
    - one short subline
    - 3 benefit items: อ่านประกาศราชการให้, เตือนเฉพาะที่กระทบบ้านคุณ, เข้าปฏิทินมือถือโดยไม่บล็อกตารางประชุม
    - a sample calendar preview, made as a static image or component and labelled "ตัวอย่าง"

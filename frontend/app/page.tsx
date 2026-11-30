@@ -91,7 +91,7 @@ export default function TodayPage() {
     return (
       <div className="mx-auto max-w-[640px]">
         <h1 className="text-[1.75rem] font-bold leading-tight tracking-tight text-balance">รู้ก่อนน้ำไม่ไหล ไฟดับ ถนนปิด แถวบ้านคุณ</h1>
-        <p className="mt-2 text-ink-2">ปฏิทินเมืองให้ AI อ่านประกาศของ กปน. กฟน. และ กทม. บอกว่าบ้านคุณโดนไหม ต้องเตรียมอะไร แล้ววางลงปฏิทินที่คุณเปิดอยู่ทุกวัน</p>
+        <p className="mt-2 text-ink-2">ชัชแจ้งให้ AI อ่านประกาศของ กปน. กฟน. และ กทม. บอกว่าบ้านคุณโดนไหม ต้องเตรียมอะไร แล้ววางลงปฏิทินที่คุณเปิดอยู่ทุกวัน</p>
         <Link href="/households/new" className="mt-6 flex min-h-12 items-center justify-center rounded-[var(--radius-control)] bg-red px-5 font-semibold text-white hover:bg-red-deep">ตั้งค่าบ้านของคุณ (1 นาที)</Link>
         <p className="mt-4 text-center text-[0.88rem] text-ink-3">มีลิงก์บ้านจากเครื่องอื่นอยู่แล้ว? เปิดลิงก์นั้นบนเครื่องนี้ได้เลย</p>
       </div>

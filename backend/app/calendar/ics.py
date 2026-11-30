@@ -27,7 +27,7 @@ def _dt(v: date | datetime) -> str:
     return v.strftime("%Y%m%d")
 
 
-def to_ics(events: list[CalendarEvent], calendar_name: str = "ปฏิทินเมือง") -> str:
+def to_ics(events: list[CalendarEvent], calendar_name: str = "ชัชแจ้ง") -> str:
     now = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     lines = [
         "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Bangkok City Calendar//TH", "CALSCALE:GREGORIAN",
