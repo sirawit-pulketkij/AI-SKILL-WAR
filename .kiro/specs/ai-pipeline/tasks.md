@@ -28,7 +28,7 @@ Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if 
   - Tests: `tests/test_advise_calendar.py`
   - _Requirements: 5.1–5.6_
 
-- [ ] K5. Orchestrator with trace, backfill and Air4Thai
+- [x] K5. Orchestrator with trace, backfill and Air4Thai
   - Create `backend/app/pipeline/orchestrator.py` and `backend/app/pipeline/airquality.py` (design § K5)
   - Tests: `tests/test_pipeline.py tests/test_retention.py tests/test_backfill.py tests/test_airquality.py -k 'not duplicate'`
   - (`-k 'not duplicate'` skips the duplicate-intake API test, which needs `app.main` and runs in K6)
