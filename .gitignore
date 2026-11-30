@@ -1,0 +1,14 @@
+.env
+.env.local
+backend/.venv/
+backend/wheels/
+backend/.data/
+__pycache__/
+*.pyc
+.pytest_cache/
+frontend/node_modules/
+frontend/.next/
+frontend/next-env.d.ts
+data/osm_tiles/
+.DS_Store
+.impeccable/review/
