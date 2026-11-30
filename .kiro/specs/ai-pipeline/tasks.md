@@ -10,7 +10,7 @@ Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if 
   - Live: `pbpaste | (cd backend && .venv/bin/python ../_reference/.kit/tools/checkpoint.py)` after copying a current MWA/MEA notice
   - _Requirements: 1.1–1.5, 2.1–2.7_
 
-- [ ] K2. Map grounding agent with OSM tools and code validators
+- [x] K2. Map grounding agent with OSM tools and code validators
   - Create `backend/app/pipeline/geocode.py` (design § K2): tools, `Grounder`, validators, time budget, progress log
   - Write the agent's system prompt in Thai from Requirement 3
   - Check: `cd backend && .venv/bin/python -c "import app.pipeline.geocode"` (end-to-end tests come in K5)
