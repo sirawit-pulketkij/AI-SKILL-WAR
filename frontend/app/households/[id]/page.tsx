@@ -31,6 +31,7 @@ function HouseholdDetail() {
   const [webcal, setWebcal] = useState("");
   const [feed, setFeed] = useState<FeedItem[]>([]);
   const [connecting, setConnecting] = useState(false);
+  const [removing, setRemoving] = useState(false);
 
   useEffect(() => {
     Promise.all([api.household(id), api.events(id), api.feed(id)])
@@ -52,10 +53,17 @@ function HouseholdDetail() {
   }
 
   async function remove() {
-    if (!h || !confirm(`ลบ “${h.name}” ออกจากระบบ?`)) return;
-    await api.deleteHousehold(id);
-    myHouseholds.remove(id);
-    router.push("/households");
+    if (!h || removing || !confirm(`ลบ “${h.name}” ออกจากระบบ?`)) return;
+    setRemoving(true);
+    try {
+      await api.deleteHousehold(id);
+      myHouseholds.remove(id);
+      router.push("/households");
+    } catch (e) {
+      setMsg({ tone: "error", text: `ลบบ้านไม่สำเร็จ ${e instanceof Error ? e.message : "ลองอีกครั้ง"}` });
+      setRemoving(false);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   async function copy(text: string, done: string) {
@@ -69,13 +77,24 @@ function HouseholdDetail() {
     catch (e) { setMsg({ tone: "error", text: e instanceof Error ? e.message : "เชื่อม Google ไม่สำเร็จ" }); setConnecting(false); }
   }
 
-  if (!h) return msg ? <Callout tone="error">{msg.text}</Callout> : <p className="text-ink-3">กำลังโหลด…</p>;
+  if (!h) {
+    if (!msg) return <p className="text-ink-3">กำลังโหลด…</p>;
+    return (
+      <div className="grid gap-4">
+        <Callout tone="error">{msg.text}</Callout>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" className="min-h-11" onClick={() => window.location.reload()}>ลองอีกครั้ง</Button>
+          <Link href="/households" className="inline-flex min-h-11 items-center px-2 font-semibold text-ink-2 underline">ไปหน้าบ้านของฉัน</Link>
+        </div>
+      </div>
+    );
+  }
   const needs = [...new Set([...h.needs, ...h.ai_needs])];
 
   return (
     <div>
       <div className="flex flex-wrap items-center gap-2">
-        <h1 className="text-[1.6rem] font-bold tracking-tight">{h.name}</h1>
+        <h1 className="min-w-0 break-words text-[1.6rem] font-bold tracking-tight">{h.name}</h1>
       </div>
       <p className="mt-0.5 text-[0.92rem] text-ink-3">
         เขต{h.district}{h.road ? ` · ถ.${h.road}` : ""}{h.soi_number ? ` ซ.${h.soi_number}` : ""} · {HOUSING_TH[h.housing]}{h.floor ? ` ชั้น ${h.floor}` : ""}
@@ -165,7 +184,7 @@ function HouseholdDetail() {
       )}
 
       <div className="mt-8 flex justify-center">
-        <Button variant="danger" onClick={remove}><Trash2 aria-hidden size={16} /> ลบบ้านนี้</Button>
+        <Button variant="danger" onClick={remove} loading={removing}><Trash2 aria-hidden size={16} /> ลบบ้านนี้</Button>
       </div>
     </div>
   );

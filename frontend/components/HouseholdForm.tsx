@@ -1,11 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, ChevronDown, MapPin, ScanText, ShieldCheck, User, X } from "lucide-react";
+import { AlertCircle, Check, ChevronDown, MapPin, ScanText, ShieldCheck, User, X } from "lucide-react";
 import { api, type HouseholdInput, type Reference } from "@/lib/api";
 import { COMMUTE_TH, HOUSING_TH, WORK_TH } from "@/lib/thai";
 import { LocationPicker } from "./LocationPicker";
 import { Button, Chip, Field, inputClass, Notice as Callout } from "./ui";
+
+/** Inline validation message under the field it belongs to. Icon + text, never colour alone. */
+function FieldError({ id, children }: { id: string; children: React.ReactNode }) {
+  return (
+    <p id={id} role="alert" className="flex items-start gap-1.5 text-[0.9rem] font-semibold text-red-deep">
+      <AlertCircle aria-hidden size={17} className="mt-[0.2rem] shrink-0" /> {children}
+    </p>
+  );
+}
 
 const MEMBER_GROUPS: { key: "infants" | "children" | "elderly"; title: string; sub: string; icon: number; need?: string; tags: string[] }[] = [
   { key: "infants", title: "ทารก", sub: "ต่ำกว่า 1 ขวบ", icon: 16, need: "infant", tags: ["asthma_allergy"] },
@@ -203,24 +212,49 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
     } finally { setReading(false); }
   }
 
-  function validate(s: number): string | null {
+  // Step 0 problems, in the order the fields appear. The message renders under its own field.
+  function validate(s: number): { field: "pin" | "name" | "district"; msg: string } | null {
     if (s === 0) {
-      if (!v.name.trim()) return "ตั้งชื่อเรียกบ้านก่อน เช่น บ้านลาดพร้าว";
-      if (!v.district) return "เลือกเขตของบ้าน";
-      if (!hasPin) return "เลือกตำแหน่งบ้านบนแผนที่ก่อน";
+      if (!hasPin) return { field: "pin", msg: "เลือกตำแหน่งบ้านบนแผนที่ก่อน" };
+      if (!v.name.trim()) return { field: "name", msg: "ตั้งชื่อเรียกบ้านก่อน เช่น บ้านลาดพร้าว" };
+      if (!v.district) return { field: "district", msg: "เลือกเขตของบ้าน" };
     }
     return null;
   }
+  // Once the user has tried to move on, step-0 errors stay live and clear themselves as fields are fixed.
+  const [attempted, setAttempted] = useState(false);
+  const invalid = attempted && step === 0 ? validate(0) : null;
+
+  function showProblem(field: string) {
+    setStep(0);
+    setAttempted(true);
+    const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    requestAnimationFrame(() => {
+      const el = document.getElementById(field);
+      el?.scrollIntoView({ block: "center", behavior: smooth ? "smooth" : "auto" });
+      el?.focus({ preventScroll: true });
+    });
+  }
 
   function next() {
-    const msg = validate(step);
-    setError(msg);
-    if (!msg) { setStep((s) => Math.min(s + 1, STEPS.length - 1)); window.scrollTo({ top: 0, behavior: "smooth" }); }
+    const problem = validate(step);
+    setError(null);
+    if (problem) return showProblem(problem.field);
+    setStep((s) => Math.min(s + 1, STEPS.length - 1));
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function goTo(i: number) {
+    if (i <= step) { setStep(i); return; }
+    const problem = validate(0);
+    if (problem) return showProblem(problem.field);
+    setStep(i);
   }
 
   async function save() {
-    const msg = validate(0);
-    if (msg) { setStep(0); return setError(msg); }
+    if (saving) return;
+    const problem = validate(0);
+    if (problem) return showProblem(problem.field);
     setSaving(true); setError(null);
     try {
       await onSubmit({ ...v, road: v.road?.trim() || null, name: v.name.trim() });
@@ -237,7 +271,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
       <ol className="mb-5 grid grid-cols-5 gap-1.5" aria-label="ขั้นตอน">
         {STEPS.map((s, i) => (
           <li key={s}>
-            <button type="button" onClick={() => (i < step || !validate(0)) && setStep(i)} className="w-full text-left" aria-current={i === step ? "step" : undefined}>
+            <button type="button" onClick={() => goTo(i)} className="w-full text-left" aria-current={i === step ? "step" : undefined}>
               <span className={`block h-1.5 rounded-full ${i <= step ? "bg-red" : "bg-rule"}`} />
               <span className={`mt-1.5 block truncate text-[0.72rem] font-semibold ${i === step ? "text-ink" : "text-ink-3"}`}>{s}</span>
             </button>
@@ -252,7 +286,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
           <div className="grid gap-2">
             <span className="text-[0.92rem] font-semibold">ตำแหน่งบ้าน</span>
             {hasPin ? (
-              <button type="button" onClick={() => setPicking(true)} className="flex items-center gap-3 rounded-[var(--radius-sheet)] border border-rule bg-sheet p-3 text-left hover:border-ink-3">
+              <button id="pin" type="button" onClick={() => setPicking(true)} className="flex items-center gap-3 rounded-[var(--radius-sheet)] border border-rule bg-sheet p-3 text-left hover:border-ink-3">
                 <span className="grid size-10 shrink-0 place-items-center rounded-full bg-red-wash"><MapPin aria-hidden size={20} className="text-red" /></span>
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{v.road ? `${v.soi_number ? `ซอย${v.road} ${v.soi_number}` : `ถนน${v.road}`}` : "ปักหมุดแล้ว"}</span>
@@ -261,14 +295,18 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
                 <span className="text-[0.85rem] font-semibold text-red">แก้</span>
               </button>
             ) : (
-              <Button type="button" onClick={() => setPicking(true)} className="w-full">
+              <Button id="pin" type="button" onClick={() => setPicking(true)} className="w-full"
+                aria-invalid={invalid?.field === "pin" || undefined} aria-describedby={invalid?.field === "pin" ? "pin-error" : undefined}>
                 <MapPin aria-hidden size={18} /> เลือกตำแหน่งบนแผนที่
               </Button>
             )}
+            {invalid?.field === "pin" && <FieldError id="pin-error">{invalid.msg}</FieldError>}
             <p className="text-[0.8rem] text-ink-3">ค้นหา ใช้ตำแหน่งปัจจุบัน หรือเลื่อนแผนที่ ระบบเติมถนน ซอย เขตให้ · เก็บแค่พิกัด ไม่เก็บบ้านเลขที่</p>
           </div>
           <Field label="ชื่อเรียกบ้านนี้" htmlFor="name">
-            <input id="name" className={inputClass} value={v.name} onChange={(e) => set("name", e.target.value)} placeholder="เช่น บ้านลาดพร้าว, คอนโดแม่" />
+            <input id="name" className={inputClass} value={v.name} onChange={(e) => set("name", e.target.value)} placeholder="เช่น บ้านลาดพร้าว, คอนโดแม่" maxLength={60}
+              aria-invalid={invalid?.field === "name" || undefined} aria-describedby={invalid?.field === "name" ? "name-error" : undefined} />
+            {invalid?.field === "name" && <FieldError id="name-error">{invalid.msg}</FieldError>}
             <div className="flex flex-wrap gap-2">
               {["บ้าน", "คอนโด", "บ้านพ่อแม่", "บ้านญาติ"].map((n) => <Chip key={n} selected={v.name === n} onClick={() => set("name", n)}>{n}</Chip>)}
             </div>
@@ -284,10 +322,12 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
           </div>
           <p className="-mt-3 text-[0.82rem] text-ink-3">ใช้เทียบกับประกาศที่บอกช่วงซอย เช่น “ซอย 101 ถึง 130 ฝั่งเลขคี่” ถ้าบ้านไม่อยู่ในซอยเลข เว้นว่างได้</p>
           <Field label="เขต" htmlFor="district">
-            <select id="district" className={inputClass} value={v.district} onChange={(e) => set("district", e.target.value)}>
+            <select id="district" className={inputClass} value={v.district} onChange={(e) => set("district", e.target.value)}
+              aria-invalid={invalid?.field === "district" || undefined} aria-describedby={invalid?.field === "district" ? "district-error" : undefined}>
               <option value="">เลือกเขต</option>
               {ref?.districts.map((d) => <option key={d} value={d}>เขต{d}</option>)}
             </select>
+            {invalid?.field === "district" && <FieldError id="district-error">{invalid.msg}</FieldError>}
           </Field>
           <Field label="ลักษณะที่พัก">
             <div className="flex flex-wrap gap-2">
@@ -532,9 +572,9 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
           }} />
       )}
 
-      {error && <div className="mt-5"><Callout tone="error">{error}</Callout></div>}
-
       <div className="sticky z-20 -mx-4 mt-6 border-t border-rule bg-paper/95 px-4 pb-3 pt-3 backdrop-blur-sm" style={{ bottom: "calc(60px + env(safe-area-inset-bottom))" }}>
+        {/* Save and load failures sit in the footer so they are on screen next to the button that caused them. */}
+        {error && <div className="mb-3"><Callout tone="error">{error}</Callout></div>}
         <div className="flex gap-3">
           {step > 0 && <Button type="button" variant="secondary" className="w-28" onClick={() => { setStep(step - 1); window.scrollTo({ top: 0, behavior: "smooth" }); }}>ย้อนกลับ</Button>}
           {step < STEPS.length - 1 ? (
@@ -544,7 +584,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
           )}
         </div>
         {step < STEPS.length - 1 && step > 0 && (
-          <button type="button" onClick={save} className="mt-2 w-full text-center text-[0.85rem] font-semibold text-ink-2 underline">บันทึกเลย ข้ามที่เหลือ</button>
+          <button type="button" onClick={save} disabled={saving} className="mt-1 min-h-11 w-full text-center text-[0.85rem] font-semibold text-ink-2 underline disabled:opacity-55">บันทึกเลย ข้ามที่เหลือ</button>
         )}
       </div>
     </div>

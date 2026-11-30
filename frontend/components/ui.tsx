@@ -74,7 +74,7 @@ export function Field({ label, hint, children, htmlFor }: { label: string; hint?
 }
 
 export const inputClass =
-  "min-h-12 w-full rounded-[var(--radius-control)] border border-rule-strong bg-sheet px-3.5 text-[1rem] text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none";
+  "min-h-12 w-full rounded-[var(--radius-control)] border border-rule-strong bg-sheet px-3.5 text-[1rem] text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none aria-invalid:border-red aria-invalid:border-2";
 
 export function Stepper({ value, onChange, min = 0, max = 20, label }: { value: number; onChange: (v: number) => void; min?: number; max?: number; label: string }) {
   return (
