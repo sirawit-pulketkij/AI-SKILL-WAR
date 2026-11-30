@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 from .calendar.google import GoogleCalendar
 from .config import Settings
 from .db import Database
+from .line.client import LineClient
 from .llm.base import LLMError
 from .llm.router import LLMRouter, build_router
 from .pipeline.osm import OSMClient
@@ -14,6 +15,7 @@ class AppState:
     db: Database
     osm: OSMClient
     google: GoogleCalendar | None
+    line: LineClient | None = None
     _router: LLMRouter | None = field(default=None, repr=False)
 
     def router(self) -> LLMRouter:
@@ -30,4 +32,5 @@ def build_state(settings: Settings) -> AppState:
     return AppState(
         settings=settings, db=db, osm=OSMClient(settings),
         google=GoogleCalendar(settings, db) if settings.google_enabled else None,
+        line=LineClient(settings) if settings.line_enabled else None,
     )

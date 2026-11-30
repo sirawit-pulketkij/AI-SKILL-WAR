@@ -38,6 +38,9 @@ WorkPattern = Literal["office", "wfh", "hybrid", "shift_night", "shop_at_home", 
 CommuteMode = Literal["walk", "bts", "mrt", "arl", "bus", "boat", "car", "motorcycle", "taxi", "bicycle"]
 
 
+_HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
 class Members(BaseModel):
     adults: int = 1
     elderly: int = 0
@@ -70,6 +73,11 @@ class HouseholdIn(BaseModel):
     leave_time: str = "07:30"
     return_time: str = "18:30"
     reminder_time: str = "20:00"
+    # LINE family group: every send time comes from these, never from code constants
+    morning_reminder_time: str = Field(default="07:00", pattern=_HHMM)  # short reminder on the morning of the event
+    quiet_start: str = Field(default="22:00", pattern=_HHMM)  # no LINE messages from quiet_start until quiet_end
+    quiet_end: str = Field(default="06:00", pattern=_HHMM)
+    elder_call_name: str = Field(default="", max_length=30)  # how the family addresses the elder, e.g. แม่, คุณยาย
     backup_power: bool = False  # power bank / UPS / generator at home
     backup_oxygen: bool = False  # spare oxygen cylinder
     water_tank_litres: int | None = None

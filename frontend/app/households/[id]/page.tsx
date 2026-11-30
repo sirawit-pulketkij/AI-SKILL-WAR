@@ -8,6 +8,7 @@ import { api, icsUrl, type CalEvent, type FeedItem, type Household, type Health 
 import { activeHousehold, myHouseholds, openLink } from "@/lib/auth";
 import { COMMUTE_TH, HOUSING_TH, WORK_TH, hhmm, shortDate } from "@/lib/thai";
 import { TearCalendar } from "@/components/TearCalendar";
+import { LineGroupBox } from "@/components/LineGroupBox";
 import { Button, CategoryBadge, LevelBadge, Notice as Callout, SectionTitle } from "@/components/ui";
 
 function HouseholdDetail() {
@@ -182,6 +183,8 @@ function HouseholdDetail() {
           </Button>
         </div>
       )}
+
+      <LineGroupBox hid={id} />
 
       <div className="mt-8 flex justify-center">
         <Button variant="danger" onClick={remove} loading={removing}><Trash2 aria-hidden size={16} /> ลบบ้านนี้</Button>

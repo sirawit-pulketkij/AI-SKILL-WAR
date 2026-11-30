@@ -68,6 +68,14 @@ class Settings(BaseSettings):
     session_secret: str = "dev-only-change-me"
     token_enc_key: str = ""  # Fernet key
 
+    # LINE family-group alerts (optional). Empty secret = the webhook answers 401 to everything.
+    line_channel_secret: str = ""
+    line_channel_access_token: str = ""
+    line_basic_id: str = ""  # e.g. @123abcde (the leading @ is optional)
+    line_api_url: str = "https://api.line.me"
+    line_dispatch_tick_s: int = 60  # how often due alerts are sent
+    line_pair_ttl_min: int = 15
+
     # Matching thresholds (metres)
     match_near_m: float = 150.0
     match_maybe_m: float = 600.0
@@ -82,6 +90,14 @@ class Settings(BaseSettings):
     @property
     def google_enabled(self) -> bool:
         return bool(self.google_client_id and self.google_client_secret and self.token_enc_key)
+
+    @property
+    def line_enabled(self) -> bool:
+        return bool(self.line_channel_secret and self.line_channel_access_token)
+
+    @property
+    def line_basic_id_clean(self) -> str:
+        return self.line_basic_id.strip().lstrip("@")
 
     @property
     def google_redirect_uri(self) -> str:

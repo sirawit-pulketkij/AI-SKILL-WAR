@@ -47,3 +47,19 @@ Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if 
   - Status 2026-11-30: pytest 95/95, `tsc` and `eslint` clean; backend and frontend start without errors;
     Air4Thai, Longdo and MWA feeds sync and reach Gemini (200 OK). MEA: `ConnectTimeout` from the local network
     (site unreachable by curl too), not a code error. Manual paste-notice + household check to be done on the deployed app.
+
+## Extended requirement: LINE family group alerts (`docs/line/line-group.md`)
+
+Built in FastAPI (no NestJS). SQLite has no `FOR UPDATE SKIP LOCKED`: an atomic `pending → sending` claim plus the
+LINE `X-Line-Retry-Key` stop double sends. No DEMO_MODE. Scaffold edits approved by the team: config.py, models.py,
+db.py, state.py, main.py, orchestrator.py, HouseholdForm.tsx, the household page, api.ts.
+
+- [x] L1. DB, settings fields, pair-code and status endpoints
+  - Household fields: `morning_reminder_time` 07:00, `quiet_start` 22:00, `quiet_end` 06:00, `elder_call_name` ""; `reminder_time` stays the night-before time
+  - Tables `line_pair_codes`, `line_groups`, `line_members`, `line_alerts` (unique household + notice + kind; times stored in UTC)
+  - `POST /api/households/{id}/line/pair-code`, `GET /api/households/{id}/line/status` (household token, else 404)
+- [x] L2. Webhook and group pairing: `POST /api/line/webhook` (also `/line/webhook`); x-line-signature checked on the raw body, 401 if wrong, 200 at once, events handled in the background
+- [x] L3. Message builders `app/line/messages.py`, send-time rules `app/line/schedule.py`, alerts created by the calendar step and backfill, sender every `LINE_DISPATCH_TICK_S`, unsent alerts rescheduled when settings change
+- [x] L4. Household page box "แจ้งเตือนในกลุ่ม LINE ครอบครัว" (`components/LineGroupBox.tsx`) and the new fields in the form
+  - Tests: `tests/test_line.py` and the whole suite; `cd frontend && npx tsc --noEmit && npx eslint .`
+  - Live: set `LINE_*` in `.env`, point the webhook at the public URL, invite the bot to a group, type the code

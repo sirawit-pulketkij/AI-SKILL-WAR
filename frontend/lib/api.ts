@@ -11,6 +11,7 @@ export interface HouseholdInput {
   housing: string; floor: number | null; has_water_tank: boolean; has_water_pump: boolean;
   members: Members; needs: string[]; work_pattern: string; commute_modes: string[]; commute_roads: string[];
   leave_time: string; return_time: string; reminder_time: string; notes: string; ai_needs: string[]; ai_notes: string[];
+  morning_reminder_time: string; quiet_start: string; quiet_end: string; elder_call_name: string;
   work_days: number[]; work_start: string | null; work_end: string | null; sleep_start: string | null; sleep_end: string | null;
   backup_power: boolean; backup_oxygen: boolean; water_tank_litres: number | null;
   building_generator: "yes" | "no" | "unknown"; elderly_alone_daytime: boolean;
@@ -73,6 +74,14 @@ export interface FeedItem {
   impact: Impact; plan: HouseholdPlan | null;
 }
 
+export interface LineUpcoming { id: string; kind: "first" | "morning"; kind_label: string; send_at: string; notice_id: string; title: string | null; category: Category | null }
+export interface LineStatus {
+  configured: boolean; add_friend_url: string | null; basic_id: string | null;
+  group: { name: string; active: boolean; linked_at: string | null; left_at: string | null } | null;
+  upcoming: LineUpcoming[];
+}
+export interface LinePairCode { code: string; command: string; expires_at: string }
+
 export class ApiError extends Error {
   constructor(public status: number, message: string) { super(message); }
 }
@@ -133,6 +142,8 @@ export const api = {
   feed: (id: string) => request<{ items: FeedItem[] }>(`/households/${id}/feed`, undefined, own(id)),
   feedItem: (id: string, nid: string) => request<FeedItem>(`/households/${id}/feed/${nid}`, undefined, own(id)),
   googleStart: (id: string) => request<{ url: string }>(`/households/${id}/google/start`, { method: "POST" }, own(id)),
+  linePairCode: (id: string) => request<LinePairCode>(`/households/${id}/line/pair-code`, { method: "POST" }, own(id)),
+  lineStatus: (id: string) => request<LineStatus>(`/households/${id}/line/status`, undefined, own(id)),
   googleSync: (id: string) => request<Record<string, number>>(`/households/${id}/google/sync`, { method: "POST" }, own(id)),
   // admin
   dashboard: () => request<Dashboard>("/admin/dashboard", undefined, ADMIN),

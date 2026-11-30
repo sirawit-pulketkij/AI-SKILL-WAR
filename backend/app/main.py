@@ -1,4 +1,5 @@
 import asyncio
+import json
 import re
 import logging
 import secrets
@@ -18,6 +19,8 @@ from .calendar.ics import to_ics
 from .calendar.plan import all_events_for_household
 from .config import get_settings
 from .dashboard import build_dashboard
+from .line import service as line_alerts
+from .line.client import valid_signature
 from .llm.base import LLMError
 from .models import (
     NEED_LABELS_TH, ClassifyOut, CommuteMode, Household, HouseholdIn, Housing, NoticeRecord, WorkPattern,
@@ -53,6 +56,7 @@ _signup_limit = RateLimiter(20, 3600)
 _ai_limit = RateLimiter(8, 60)
 _map_limit = RateLimiter(20, 60)
 _suggest_limit = RateLimiter(90, 60)
+_pair_limit = RateLimiter(10, 3600)
 
 
 def _spawn(coro) -> None:
@@ -163,6 +167,7 @@ async def update_household(hid: str, body: HouseholdIn, request: Request):
     _check_in_bangkok(body)
     updated = h.model_copy(update=body.model_dump())
     state.db.save_household(updated)
+    line_alerts.refresh_household(state, updated)  # new reminder / quiet-hour times move every unsent LINE alert
     _backfill(updated.id)
     return _public(updated)
 
@@ -514,3 +519,41 @@ async def google_sync(hid: str, request: Request):
         return await _sync(h)
     except GoogleAuthError:
         raise HTTPException(409, "การเชื่อม Google หมดอายุ กดเชื่อมใหม่อีกครั้ง")
+
+
+# ---------- LINE family group ----------
+
+@app.post("/api/households/{hid}/line/pair-code", status_code=201)
+def line_pair_code(hid: str, request: Request):
+    """A one-time 6-digit code, valid for LINE_PAIR_TTL_MIN minutes; the family types it in their LINE group."""
+    h = owned_household(hid, request)
+    if not is_admin(request, state.settings):
+        _pair_limit.check(request)
+    return line_alerts.new_pair_code(state, h.id)
+
+
+@app.get("/api/households/{hid}/line/status")
+def line_status(hid: str, request: Request):
+    return line_alerts.status(state, owned_household(hid, request))
+
+
+@app.post("/api/line/webhook")
+@app.post("/line/webhook")
+async def line_webhook(request: Request):
+    """Check x-line-signature on the raw body, answer 200 at once, handle the events in the background."""
+    raw = await request.body()
+    if not valid_signature(state.settings.line_channel_secret, raw, request.headers.get("x-line-signature")):
+        raise HTTPException(401, "invalid signature")
+    try:
+        events = (json.loads(raw) or {}).get("events", [])
+    except ValueError:
+        raise HTTPException(400, "invalid body")
+    if events:
+        _spawn(line_alerts.handle_events(state, events))
+    return {}
+
+
+@app.on_event("startup")
+async def _start_line_dispatch() -> None:
+    if state.line is not None:
+        _spawn(line_alerts.loop(state))

@@ -12,6 +12,7 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 
 from ..calendar.plan import all_events_for_household, events_for
+from ..line import service as line_alerts
 from ..llm.base import LLMError
 from ..models import Household, HouseholdPlan, Impact, NoticeRecord, NoticeStructured, TraceStep
 from ..state import AppState
@@ -111,6 +112,8 @@ async def _finish(r: Run, work) -> None:
         n.status, n.message = "failed", FAIL_MSG
         n.trace.append(TraceStep(key="error", title="เกิดข้อผิดพลาดในระบบ", status="failed", started_at=datetime.now(BKK),
                                  ms=0, actor="code", detail=f"{type(e).__name__}: {str(e)[:300]}"))
+    if n.status != "done":
+        r.st.db.cancel_notice_line_alerts(n.id)  # a re-run that no longer reads the notice leaves no LINE alerts behind
     r.save()
 
 
@@ -297,11 +300,15 @@ async def deliver_calendar(st: AppState, n: NoticeRecord, r: "Run", t: TraceStep
             except Exception as e:  # never undo the AI result because Google is down
                 google_failed += 1
                 log.warning("google sync failed for %s: %s", h.id, type(e).__name__)
-    t.data = {"households": households, "events": events, "google_synced": google_ok, "google_failed": google_failed}
+    line_scheduled = line_alerts.schedule_notice(st, n)
+    t.data = {"households": households, "events": events, "google_synced": google_ok, "google_failed": google_failed,
+              "line_scheduled": line_scheduled}
     if not households:
         t.detail = "ไม่มีบ้านที่ต้องลงปฏิทิน"
         return
     t.detail = f"วาง {events} รายการลงปฏิทินของ {households} บ้าน (.ics พร้อมใช้)"
+    if line_scheduled:
+        t.detail += f" · ตั้งเวลาแจ้งกลุ่ม LINE {line_scheduled} ข้อความ"
     if google_ok:
         t.detail += f" · ส่งเข้า Google Calendar {google_ok} บ้าน"
     if google_failed:
@@ -374,6 +381,7 @@ async def backfill_household(st: AppState, hid: str, now: datetime | None = None
                 data={"household_id": hid, "level": impact.level, "planned": plan is not None, "error": error},
             ))
             st.db.save_notice(fresh)
+            line_alerts.schedule_for(st, fresh, h, now)
             summary.append({"notice_id": n.id, "level": impact.level, "planned": plan is not None})
 
         if summary and h.google_connected and st.google is not None:

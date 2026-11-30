@@ -129,6 +129,7 @@ export const EMPTY_HOUSEHOLD: HouseholdInput = {
   has_water_tank: false, has_water_pump: false, members: { adults: 1, elderly: 0, children: 0, infants: 0 },
   needs: [], work_pattern: "office", commute_modes: [], commute_roads: [], leave_time: "07:30", return_time: "18:30",
   reminder_time: "20:00", notes: "", ai_needs: [], ai_notes: [],
+  morning_reminder_time: "07:00", quiet_start: "22:00", quiet_end: "06:00", elder_call_name: "",
   work_days: [0, 1, 2, 3, 4], work_start: null, work_end: null, sleep_start: null, sleep_end: null,
   backup_power: false, backup_oxygen: false, water_tank_litres: null, building_generator: "unknown", elderly_alone_daytime: false,
 };
@@ -559,6 +560,21 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
               ))}
             </div>
             <p className="mt-2 text-[0.82rem] text-ink-3">เลือกเวลาที่ว่างและยังไม่นอน เรื่องด่วนจะเตือนตามเวลาที่ต้องลงมือ</p>
+          </fieldset>
+          <fieldset className="grid gap-4 rounded-[var(--radius-sheet)] border border-rule bg-sheet p-4">
+            <legend className="px-1 text-[0.92rem] font-semibold">แจ้งเตือนในกลุ่ม LINE ครอบครัว</legend>
+            <Field label="ชื่อที่ใช้เรียกผู้สูงอายุในบ้าน" hint="ข้อความในกลุ่มจะขึ้นต้นด้วยชื่อนี้ เช่น “ถึงแม่” ถ้าเว้นว่างจะใช้ “ถึงทุกคนในบ้าน”" htmlFor="eldername">
+              <input id="eldername" className={inputClass} maxLength={30} value={v.elder_call_name} onChange={(e) => set("elder_call_name", e.target.value)} placeholder="เช่น แม่, คุณยาย, พ่อ" />
+            </Field>
+            <Field label="เตือนสั้นอีกครั้งเช้าวันเกิดเหตุ เวลา" htmlFor="morning">
+              <input id="morning" type="time" className={`${inputClass} num text-[1.15rem]`} value={v.morning_reminder_time} onChange={(e) => set("morning_reminder_time", e.target.value)} />
+            </Field>
+            <div>
+              <p className="mb-2 text-[0.92rem] font-semibold">ช่วงห้ามรบกวน (ไม่ส่งข้อความในกลุ่ม)</p>
+              <TimePair a={v.quiet_start} b={v.quiet_end} la="ตั้งแต่" lb="ถึง" idA="quietstart" idB="quietend"
+                onA={(x) => set("quiet_start", x)} onB={(x) => set("quiet_end", x)} />
+              <p className="mt-2 text-[0.82rem] text-ink-3">ข้อความที่ตรงช่วงนี้จะรอส่งตอนหมดช่วง ยกเว้นเหตุเริ่มก่อนนั้น ระบบจะส่งทันทีเพื่อให้ทันเตรียมตัว</p>
+            </div>
           </fieldset>
           <Callout>หลังบันทึก เชื่อม Google Calendar หรือเพิ่มลิงก์ปฏิทิน (Apple Calendar และแอปอื่น) ได้ที่หน้าของบ้านนี้ นัดทุกอันเป็นสถานะ “ว่าง” ไม่บล็อกตารางประชุม</Callout>
         </div>
