@@ -588,7 +588,7 @@ export function HouseholdForm({ initial, onSubmit, submitLabel }: { initial: Hou
           }} />
       )}
 
-      <div className="sticky z-20 -mx-4 mt-6 border-t border-rule bg-paper/95 px-4 pb-3 pt-3 backdrop-blur-sm" style={{ bottom: "calc(60px + env(safe-area-inset-bottom))" }}>
+      <div className="sticky z-20 -mx-4 mt-6 border-t border-rule bg-paper/95 px-4 pb-3 pt-3 backdrop-blur-sm bottom-[calc(60px+env(safe-area-inset-bottom))] md:bottom-0 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
         {/* Save and load failures sit in the footer so they are on screen next to the button that caused them. */}
         {error && <div className="mb-3"><Callout tone="error">{error}</Callout></div>}
         <div className="flex gap-3">
