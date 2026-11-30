@@ -22,7 +22,7 @@ Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if 
   - Tests: `tests/test_match.py`
   - _Requirements: 4.1–4.7_
 
-- [ ] K4. Personalised plan, retention rules and calendar banners
+- [x] K4. Personalised plan, retention rules and calendar banners
   - Create `backend/app/pipeline/advise.py`, `backend/app/pipeline/retention.py`, `backend/app/calendar/plan.py` (design § K4)
   - Write the plan system prompt in Thai from Requirement 5.1
   - Tests: `tests/test_advise_calendar.py`
