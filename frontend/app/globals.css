@@ -1,0 +1,222 @@
+@import "tailwindcss";
+
+/* ปฏิทินฉีก — a Thai tear-off day calendar: newsprint sheets, calendar red, a colour for every weekday. */
+
+:root {
+  color-scheme: light;
+
+  --paper: #fcfcfa;
+  --paper-2: #f4f2ee;
+  --sheet: #ffffff;
+  --ink: #17140f;
+  --ink-2: #48423b;
+  --ink-3: #6f675f;
+  --rule: #e6e1d9;
+  --rule-strong: #cfc8bd;
+
+  --red: #d21f26;
+  --red-deep: #a8141b;
+  --red-wash: #fdecec;
+  --gold: #b8901c;
+  --gold-wash: #fbf3dc;
+
+  /* วันจันทร์..อาทิตย์ (Thai weekday colours) */
+  --day-sun: #d21f26;
+  --day-mon: #e8b900;
+  --day-tue: #e5508f;
+  --day-wed: #1e9a53;
+  --day-thu: #ee7a12;
+  --day-fri: #2f8fe0;
+  --day-sat: #7b3fc4;
+
+  --cat-water: #1b64c4;
+  --cat-water-wash: #e7f0fc;
+  --cat-power: #a86400;
+  --cat-power-wash: #fdf2de;
+  --cat-road: #c2410c;
+  --cat-road-wash: #fdeee6;
+  --cat-pm25: #556070;
+  --cat-pm25-wash: #eceff3;
+
+  --ai: #12704c;
+  --ai-wash: #e3f3ec;
+  --tool: #8a6a10;
+  --tool-wash: #f8f0d8;
+
+  --lvl-high: #d21f26;
+  --lvl-medium: #b86e00;
+  --lvl-low: #556070;
+
+  --radius-sheet: 14px;
+  --radius-control: 10px;
+  --shadow-sheet: 0 1px 0 var(--rule), 0 10px 24px -14px rgb(23 20 15 / 0.35);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-sheet: var(--sheet);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-red: var(--red);
+  --color-red-deep: var(--red-deep);
+  --color-red-wash: var(--red-wash);
+  --color-gold: var(--gold);
+  --color-gold-wash: var(--gold-wash);
+  --color-ai: var(--ai);
+  --color-ai-wash: var(--ai-wash);
+  --color-tool: var(--tool);
+  --color-tool-wash: var(--tool-wash);
+  --font-sans: var(--font-anuphan), system-ui, sans-serif;
+  --font-doc: var(--font-sarabun), var(--font-anuphan), serif;
+  --font-num: var(--font-barlow), var(--font-anuphan), sans-serif;
+}
+
+html {
+  background: var(--paper);
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.55;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--red);
+  color: #fff;
+}
+
+input,
+textarea,
+select {
+  caret-color: var(--red);
+}
+
+:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+a {
+  text-underline-offset: 3px;
+}
+
+* {
+  scrollbar-color: var(--rule-strong) transparent;
+}
+
+.num {
+  font-family: var(--font-num);
+  font-variant-numeric: tabular-nums lining-nums;
+  letter-spacing: -0.01em;
+}
+
+/* The sheet: torn-off newsprint with a perforated top edge. */
+.sheet {
+  position: relative;
+  background: var(--sheet);
+  border-radius: 4px 4px var(--radius-sheet) var(--radius-sheet);
+  box-shadow: var(--shadow-sheet);
+  -webkit-mask:
+    radial-gradient(circle 3.5px at 7px 0, transparent 98%, #000) top left / 14px 8px repeat-x,
+    linear-gradient(#000, #000) 0 8px / 100% calc(100% - 8px) no-repeat;
+  mask:
+    radial-gradient(circle 3.5px at 7px 0, transparent 98%, #000) top left / 14px 8px repeat-x,
+    linear-gradient(#000, #000) 0 8px / 100% calc(100% - 8px) no-repeat;
+}
+
+.sheet-stack {
+  position: relative;
+  isolation: isolate;
+}
+
+.sheet-stack::before,
+.sheet-stack::after {
+  content: "";
+  position: absolute;
+  inset: 6px 6px -5px 6px;
+  z-index: -1;
+  background: var(--sheet);
+  border-radius: 0 0 var(--radius-sheet) var(--radius-sheet);
+  box-shadow: 0 1px 0 var(--rule), 0 6px 12px -10px rgb(23 20 15 / 0.4);
+}
+
+.sheet-stack::after {
+  inset: 12px 12px -10px 12px;
+  z-index: -2;
+}
+
+@keyframes sheet-drop {
+  from {
+    transform: translateY(-18px) rotate(-1.2deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-tear {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translate(40px, -120px) rotate(9deg);
+    opacity: 0;
+  }
+}
+
+.animate-drop {
+  animation: sheet-drop 520ms var(--ease-out) both;
+}
+
+.animate-tear {
+  animation: sheet-tear 420ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  transform-origin: 90% 0;
+}
+
+@keyframes station-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgb(210 31 38 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgb(210 31 38 / 0);
+  }
+}
+
+.station-running {
+  animation: station-pulse 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-drop,
+  .animate-tear,
+  .station-running {
+    animation: none;
+  }
+}
+
+/* Leaflet sits on paper */
+.leaflet-container {
+  font-family: var(--font-sans);
+  background: var(--paper-2);
+}
+.leaflet-tile-pane {
+  filter: grayscale(0.9) contrast(0.92) brightness(1.04);
+}
+.leaflet-control-attribution {
+  font-size: 10px;
+}

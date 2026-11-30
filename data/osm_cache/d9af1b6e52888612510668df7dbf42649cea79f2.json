@@ -1,0 +1,1 @@
+{"query": "[out:json][timeout:30];area[\"ISO3166-2\"=\"TH-10\"]->.bkk;way[\"highway\"][\"name\"~\"^(ถนน ?)?เพชรบุรีตัดใหม่$\"](area.bkk);out geom;", "fetched_at": "2026-11-29", "data": []}
