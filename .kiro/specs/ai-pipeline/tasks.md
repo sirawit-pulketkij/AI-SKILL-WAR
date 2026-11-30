@@ -17,7 +17,7 @@ Each task = one Kiro chat = one commit. Do not edit scaffold files or tests; if 
   - Live: `cd backend && .venv/bin/python ../_reference/.kit/scaffold/tools/ground_check.py`
   - _Requirements: 3.1–3.5_
 
-- [ ] K3. Routine and code-decided matching
+- [x] K3. Routine and code-decided matching
   - Create `backend/app/pipeline/schedule.py` and `backend/app/pipeline/match.py` (design § K3)
   - Tests: `tests/test_match.py`
   - _Requirements: 4.1–4.7_
